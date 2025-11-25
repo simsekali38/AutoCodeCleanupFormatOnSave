@@ -26,7 +26,7 @@ namespace AutoCodeCleanupFormatOnSave
         public enum CodeCleanupProfile
         {
             Profile1,
-            Profile2
+            Profile2,
         }
     }
 }

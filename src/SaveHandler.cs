@@ -1,4 +1,6 @@
-﻿using EnvDTE;
+﻿using System;
+using System.ComponentModel.Composition;
+using EnvDTE;
 using EnvDTE80;
 using Microsoft.VisualStudio.Commanding;
 using Microsoft.VisualStudio.Shell;
@@ -7,8 +9,6 @@ using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Editor.Commanding;
 using Microsoft.VisualStudio.Text.Editor.Commanding.Commands;
 using Microsoft.VisualStudio.Utilities;
-using System;
-using System.ComponentModel.Composition;
 
 namespace AutoCodeCleanupFormatOnSave
 {
@@ -67,7 +67,6 @@ namespace AutoCodeCleanupFormatOnSave
                         var cmd = new CodeCleanUpDefaultProfileCommandArgs(args.TextView, args.SubjectBuffer);
                         service.Execute((v, b) => cmd, null);
                     }
-
                     else if (options.Profile == GeneralOptions.CodeCleanupProfile.Profile2)
                     {
                         var cmd = new CodeCleanUpCustomProfileCommandArgs(args.TextView, args.SubjectBuffer);
