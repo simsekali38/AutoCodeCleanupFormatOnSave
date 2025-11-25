@@ -1,0 +1,145 @@
+﻿using Microsoft.VisualStudio.Settings;
+using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Settings;
+using Microsoft.VisualStudio.Threading;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.Threading.Tasks;
+using Task = System.Threading.Tasks.Task;
+
+namespace AutoCodeCleanupFormatOnSave
+{
+    internal abstract class BaseOptionModel<T> where T : BaseOptionModel<T>, new()
+    {
+        private static readonly AsyncLazy<T> _liveModel = new AsyncLazy<T>(CreateAsync, ThreadHelper.JoinableTaskFactory);
+        private static readonly AsyncLazy<ShellSettingsManager> _settingsManager = new AsyncLazy<ShellSettingsManager>(GetSettingsManagerAsync, ThreadHelper.JoinableTaskFactory);
+
+        protected BaseOptionModel()
+        { }
+
+        public static T Instance
+        {
+            get
+            {
+                ThreadHelper.ThrowIfNotOnUIThread();
+
+#pragma warning disable VSTHRD102 // Implement internal logic asynchronously
+                return ThreadHelper.JoinableTaskFactory.Run(GetLiveInstanceAsync);
+#pragma warning restore VSTHRD102 // Implement internal logic asynchronously
+            }
+        }
+
+        public static Task<T> GetLiveInstanceAsync() => _liveModel.GetValueAsync();
+
+        public static async Task<T> CreateAsync()
+        {
+            var instance = new T();
+            await instance.LoadAsync();
+            return instance;
+        }
+
+        protected virtual string CollectionName { get; } = typeof(T).FullName;
+
+        public virtual void Load()
+        {
+#pragma warning disable VSTHRD102 // Implement internal logic asynchronously
+            ThreadHelper.JoinableTaskFactory.Run(LoadAsync);
+#pragma warning restore VSTHRD102 // Implement internal logic asynchronously
+        }
+
+        public virtual async Task LoadAsync()
+        {
+            ShellSettingsManager manager = await _settingsManager.GetValueAsync();
+            SettingsStore settingsStore = manager.GetReadOnlySettingsStore(SettingsScope.UserSettings);
+
+            if (!settingsStore.CollectionExists(CollectionName))
+            {
+                return;
+            }
+
+            foreach (PropertyInfo property in GetOptionProperties())
+            {
+                try
+                {
+                    string serializedProp = settingsStore.GetString(CollectionName, property.Name);
+                    object value = DeserializeValue(serializedProp, property.PropertyType);
+                    property.SetValue(this, value);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.Write(ex);
+                }
+            }
+        }
+
+        public virtual void Save()
+        {
+#pragma warning disable VSTHRD102 // Implement internal logic asynchronously
+            ThreadHelper.JoinableTaskFactory.Run(SaveAsync);
+#pragma warning restore VSTHRD102 // Implement internal logic asynchronously
+        }
+
+        public virtual async Task SaveAsync()
+        {
+            ShellSettingsManager manager = await _settingsManager.GetValueAsync();
+            WritableSettingsStore settingsStore = manager.GetWritableSettingsStore(SettingsScope.UserSettings);
+
+            if (!settingsStore.CollectionExists(CollectionName))
+            {
+                settingsStore.CreateCollection(CollectionName);
+            }
+
+            foreach (PropertyInfo property in GetOptionProperties())
+            {
+                string output = SerializeValue(property.GetValue(this));
+                settingsStore.SetString(CollectionName, property.Name, output);
+            }
+
+            T liveModel = await GetLiveInstanceAsync();
+
+            if (this != liveModel)
+            {
+                await liveModel.LoadAsync();
+            }
+        }
+
+        protected virtual string SerializeValue(object value)
+        {
+            using (var stream = new MemoryStream())
+            {
+                var formatter = new BinaryFormatter();
+                formatter.Serialize(stream, value);
+                stream.Flush();
+                return Convert.ToBase64String(stream.ToArray());
+            }
+        }
+
+        protected virtual object DeserializeValue(string value, Type type)
+        {
+            byte[] b = Convert.FromBase64String(value);
+
+            using (var stream = new MemoryStream(b))
+            {
+                var formatter = new BinaryFormatter();
+                return formatter.Deserialize(stream);
+            }
+        }
+
+        private static async Task<ShellSettingsManager> GetSettingsManagerAsync()
+        {
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+            return new ShellSettingsManager(ServiceProvider.GlobalProvider);
+        }
+
+        private IEnumerable<PropertyInfo> GetOptionProperties()
+        {
+            return GetType()
+                .GetProperties()
+                .Where(p => p.PropertyType.IsSerializable && p.PropertyType.IsPublic);
+        }
+    }
+}
