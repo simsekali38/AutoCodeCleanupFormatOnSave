@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
 	<Metadata>
-		<Identity Id="0f6404b0-e96d-4305-8f30-6705d143757d" Version="1.0.0" Language="en-US" Publisher="Ali ŞİMŞEK" />
+		<Identity Id="0f6404b0-e96d-4305-8f30-6705d143757d" Version="1.0.2" Language="en-US" Publisher="Ali ŞİMŞEK" />
 		<DisplayName>Auto Code Clean &amp; Format On Save</DisplayName>
 		<Description xml:space="preserve">Automatically runs one of the selected Code Clean profiles when you save the document, so your code is always properly formatted and consistent with your coding style conventions. You can configure this behavior under Tools → Options. By default, existing comments are preserved and never removed; if you want comment cleanup as well, you must explicitly enable the related setting in Tools → Options.</Description>
 		<MoreInfo>https://github.com/simsekali38/AutoCodeCleanupFormatOnSave</MoreInfo>
