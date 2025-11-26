@@ -1,12 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable"
+              xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
 	<Extern href="stdidcmd.h"/>
 	<Extern href="vsshlids.h"/>
 
 	<Commands package="guidAutoCodeCleanupFormatOnSavePackage">
 
-		<!-- Yeni gruplar -->
+		<!-- Gruplar -->
 		<Groups>
 			<!-- Solution sağ tık menüsüne grup -->
 			<Group guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
@@ -28,7 +29,70 @@
 				   priority="0x0600">
 				<Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_ITEMNODE" />
 			</Group>
+
+			<!-- File Remove Comments alt menüsünün kendi iç grubu -->
+			<Group guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				   id="RemoveCommentsMenuGroup"
+				   priority="0x0100">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenu" />
+			</Group>
+
+			<!-- Solution Remove Comments alt menüsünün kendi iç grubu -->
+			<Group guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				   id="RemoveCommentsMenuGroupSolution"
+				   priority="0x0100">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuSolution" />
+			</Group>
+
+			<!-- Project Remove Comments alt menüsünün kendi iç grubu -->
+			<Group guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				   id="RemoveCommentsMenuGroupProject"
+				   priority="0x0100">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuProject" />
+			</Group>
 		</Groups>
+
+		<!-- Menüler -->
+		<Menus>
+			<!-- File sağ tıkta görünen "Remove Comments" alt menüsü -->
+			<Menu guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				  id="RemoveCommentsMenu"
+				  priority="0x0200"
+				  type="Menu">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="MyItemGroup" />
+				<Strings>
+					<ButtonText>Remove Comments</ButtonText>
+				</Strings>
+			</Menu>
+
+			<!-- Solution sağ tıkta görünen "Remove Comments" alt menüsü -->
+			<Menu guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				  id="RemoveCommentsMenuSolution"
+				  priority="0x0200"
+				  type="Menu">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="MySolutionGroup" />
+				<Strings>
+					<ButtonText>Remove Comments</ButtonText>
+				</Strings>
+			</Menu>
+
+			<!-- Project sağ tıkta görünen "Remove Comments" alt menüsü -->
+			<Menu guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				  id="RemoveCommentsMenuProject"
+				  priority="0x0200"
+				  type="Menu">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="MyProjectGroup" />
+				<Strings>
+					<ButtonText>Remove Comments</ButtonText>
+				</Strings>
+			</Menu>
+		</Menus>
 
 		<Buttons>
 			<!-- VAR OLAN: Code Cleanup Profiles menüsü içindeki Run on Save -->
@@ -43,7 +107,7 @@
 				</Strings>
 			</Button>
 
-			<!-- YENİ: Solution sağ tık menüsünde Cleanup and Format -->
+			<!-- Solution sağ tık menüsünde Cleanup and Format -->
 			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
 					id="CleanupAndFormatSolution"
 					priority="0x0100"
@@ -56,7 +120,7 @@
 				</Strings>
 			</Button>
 
-			<!-- YENİ: Project sağ tık menüsünde Cleanup and Format -->
+			<!-- Project sağ tık menüsünde Cleanup and Format -->
 			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
 					id="CleanupAndFormatProject"
 					priority="0x0100"
@@ -82,32 +146,232 @@
 				</Strings>
 			</Button>
 
+			<!-- ===== File Remove Comments seçenekleri ===== -->
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsNone"
+					priority="0x0100"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroup" />
+				<Strings>
+					<ButtonText>None</ButtonText>
+					<LocCanonicalName>.CodeCleanup.RemoveCommentsNone</LocCanonicalName>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsLine"
+					priority="0x0110"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroup" />
+				<Strings>
+					<ButtonText>Line (//)</ButtonText>
+					<LocCanonicalName>.CodeCleanup.RemoveCommentsLine</LocCanonicalName>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsBlock"
+					priority="0x0120"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroup" />
+				<Strings>
+					<ButtonText>Block (/* */)</ButtonText>
+					<LocCanonicalName>.CodeCleanup.RemoveCommentsBlock</LocCanonicalName>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsXml"
+					priority="0x0130"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroup" />
+				<Strings>
+					<ButtonText>XML Doc (///)</ButtonText>
+					<LocCanonicalName>.CodeCleanup.RemoveCommentsXml</LocCanonicalName>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsAll"
+					priority="0x0140"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroup" />
+				<Strings>
+					<ButtonText>All</ButtonText>
+					<LocCanonicalName>.CodeCleanup.RemoveCommentsAll</LocCanonicalName>
+				</Strings>
+			</Button>
+
+			<!-- ===== Solution Remove Comments seçenekleri (kopya) ===== -->
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsNoneSolution"
+					priority="0x0100"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupSolution" />
+				<Strings>
+					<ButtonText>None</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsLineSolution"
+					priority="0x0110"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupSolution" />
+				<Strings>
+					<ButtonText>Line (//)</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsBlockSolution"
+					priority="0x0120"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupSolution" />
+				<Strings>
+					<ButtonText>Block (/* */)</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsXmlSolution"
+					priority="0x0130"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupSolution" />
+				<Strings>
+					<ButtonText>XML Doc (///)</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsAllSolution"
+					priority="0x0140"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupSolution" />
+				<Strings>
+					<ButtonText>All</ButtonText>
+				</Strings>
+			</Button>
+
+			<!-- ===== Project Remove Comments seçenekleri (kopya) ===== -->
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsNoneProject"
+					priority="0x0100"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupProject" />
+				<Strings>
+					<ButtonText>None</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsLineProject"
+					priority="0x0110"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupProject" />
+				<Strings>
+					<ButtonText>Line (//)</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsBlockProject"
+					priority="0x0120"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupProject" />
+				<Strings>
+					<ButtonText>Block (/* */)</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsXmlProject"
+					priority="0x0130"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupProject" />
+				<Strings>
+					<ButtonText>XML Doc (///)</ButtonText>
+				</Strings>
+			</Button>
+
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RemoveCommentsAllProject"
+					priority="0x0140"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="RemoveCommentsMenuGroupProject" />
+				<Strings>
+					<ButtonText>All</ButtonText>
+				</Strings>
+			</Button>
+
 		</Buttons>
 	</Commands>
 
 	<Symbols>
-		<GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackage" value="{aee4d337-3c9a-4f9b-86ae-6dd7bd751bd5}" />
-		<GuidSymbol name="guidValidFile" value="{e53facf8-0840-4d99-bd57-fafcb7de25e4}" />
+		<GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackage"
+					value="{aee4d337-3c9a-4f9b-86ae-6dd7bd751bd5}" />
+		<GuidSymbol name="guidValidFile"
+					value="{e53facf8-0840-4d99-bd57-fafcb7de25e4}" />
 
-		<!-- Komut setin -->
-		<GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackageCmdSet" value="{d8b9208d-7e71-4fbe-9c53-6950c7c5679b}">
-			<!-- Var olan komut -->
+		<GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					value="{d8b9208d-7e71-4fbe-9c53-6950c7c5679b}">
+
 			<IDSymbol name="RunOnSave" value="0x0100" />
 
-			<!-- Yeni gruplar -->
 			<IDSymbol name="MySolutionGroup" value="0x1020" />
 			<IDSymbol name="MyProjectGroup" value="0x1021" />
 			<IDSymbol name="MyItemGroup" value="0x1022" />
 
-			<!-- Yeni komutlar -->
 			<IDSymbol name="CleanupAndFormatSolution" value="0x0200" />
 			<IDSymbol name="CleanupAndFormatProject" value="0x0201" />
 			<IDSymbol name="CleanupAndFormatFile" value="0x0202" />
 
+			<IDSymbol name="RemoveCommentsMenu" value="0x0300" />
+			<IDSymbol name="RemoveCommentsMenuGroup" value="0x0301" />
+
+			<IDSymbol name="RemoveCommentsNone" value="0x0310" />
+			<IDSymbol name="RemoveCommentsLine" value="0x0311" />
+			<IDSymbol name="RemoveCommentsBlock" value="0x0312" />
+			<IDSymbol name="RemoveCommentsXml" value="0x0313" />
+			<IDSymbol name="RemoveCommentsAll" value="0x0314" />
+
+			<!-- Solution kopyaları -->
+			<IDSymbol name="RemoveCommentsMenuSolution" value="0x0320" />
+			<IDSymbol name="RemoveCommentsMenuGroupSolution" value="0x0321" />
+			<IDSymbol name="RemoveCommentsNoneSolution" value="0x0322" />
+			<IDSymbol name="RemoveCommentsLineSolution" value="0x0323" />
+			<IDSymbol name="RemoveCommentsBlockSolution" value="0x0324" />
+			<IDSymbol name="RemoveCommentsXmlSolution" value="0x0325" />
+			<IDSymbol name="RemoveCommentsAllSolution" value="0x0326" />
+
+			<!-- Project kopyaları -->
+			<IDSymbol name="RemoveCommentsMenuProject" value="0x0330" />
+			<IDSymbol name="RemoveCommentsMenuGroupProject" value="0x0331" />
+			<IDSymbol name="RemoveCommentsNoneProject" value="0x0332" />
+			<IDSymbol name="RemoveCommentsLineProject" value="0x0333" />
+			<IDSymbol name="RemoveCommentsBlockProject" value="0x0334" />
+			<IDSymbol name="RemoveCommentsXmlProject" value="0x0335" />
+			<IDSymbol name="RemoveCommentsAllProject" value="0x0336" />
+
 		</GuidSymbol>
 
-		<!-- Code Cleanup Profiles context menüsü -->
-		<GuidSymbol name="guidEditorCommands" value="{160961B3-909D-4B28-9353-A1BEF587B4A6}">
+		<GuidSymbol name="guidEditorCommands"
+					value="{160961B3-909D-4B28-9353-A1BEF587B4A6}">
 			<IDSymbol name="IDG_CTX_CODECLEANUP_PROFILES" value="0x0025" />
 		</GuidSymbol>
 	</Symbols>

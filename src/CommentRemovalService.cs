@@ -9,15 +9,25 @@ namespace AutoCodeCleanupFormatOnSave
     {
         public static void RemoveComments(ITextBuffer buffer)
         {
-            if (buffer is null)
+            RemoveComments(buffer, CommentRemovalMode.All);
+        }
+
+        public static void RemoveComments(ITextBuffer buffer, CommentRemovalMode mode)
+        {
+            if (buffer == null)
             {
                 throw new ArgumentNullException(nameof(buffer));
+            }
+
+            if (mode == CommentRemovalMode.None)
+            {
+                return;
             }
 
             var snapshot = buffer.CurrentSnapshot;
             var text = snapshot.GetText();
 
-            var updatedText = RemoveComments(text);
+            var updatedText = RemoveComments(text, mode);
 
             if (string.Equals(text, updatedText, StringComparison.Ordinal))
             {
@@ -31,12 +41,12 @@ namespace AutoCodeCleanupFormatOnSave
             }
         }
 
-        private static string RemoveComments(string text)
+        private static string RemoveComments(string text, CommentRemovalMode mode)
         {
             var syntaxTree = CSharpSyntaxTree.ParseText(text);
             var root = syntaxTree.GetRoot();
 
-            var rewriter = new CommentRemovalRewriter();
+            var rewriter = new CommentRemovalRewriter(mode);
             var withoutComments = rewriter.Visit(root);
 
             return withoutComments.ToFullString();
@@ -44,29 +54,54 @@ namespace AutoCodeCleanupFormatOnSave
 
         private sealed class CommentRemovalRewriter : CSharpSyntaxRewriter
         {
+            private readonly CommentRemovalMode _mode;
+
+            public CommentRemovalRewriter(CommentRemovalMode mode)
+            {
+                _mode = mode;
+            }
+
             public override SyntaxTrivia VisitTrivia(SyntaxTrivia trivia)
             {
-                if (IsCommentTrivia(trivia))
+                if (ShouldRemove(trivia, _mode))
                 {
-                    return default;
+                    return default(SyntaxTrivia);
                 }
 
                 return base.VisitTrivia(trivia);
             }
 
-            private static bool IsCommentTrivia(SyntaxTrivia trivia)
+            private static bool ShouldRemove(SyntaxTrivia trivia, CommentRemovalMode mode)
             {
-                switch (trivia.Kind())
+                var kind = trivia.Kind();
+
+                if (mode == CommentRemovalMode.Line)
                 {
-                    case SyntaxKind.SingleLineCommentTrivia:
-                    case SyntaxKind.MultiLineCommentTrivia:
-                    case SyntaxKind.SingleLineDocumentationCommentTrivia:
-                    case SyntaxKind.MultiLineDocumentationCommentTrivia:
-                    case SyntaxKind.DocumentationCommentExteriorTrivia:
-                        return true;
-                    default:
-                        return false;
+                    return kind == SyntaxKind.SingleLineCommentTrivia;
                 }
+
+                if (mode == CommentRemovalMode.Block)
+                {
+                    return kind == SyntaxKind.MultiLineCommentTrivia;
+                }
+
+                if (mode == CommentRemovalMode.XmlDoc)
+                {
+                    return kind == SyntaxKind.SingleLineDocumentationCommentTrivia
+                        || kind == SyntaxKind.MultiLineDocumentationCommentTrivia
+                        || kind == SyntaxKind.DocumentationCommentExteriorTrivia;
+                }
+
+                if (mode == CommentRemovalMode.All)
+                {
+                    return kind == SyntaxKind.SingleLineCommentTrivia
+                        || kind == SyntaxKind.MultiLineCommentTrivia
+                        || kind == SyntaxKind.SingleLineDocumentationCommentTrivia
+                        || kind == SyntaxKind.MultiLineDocumentationCommentTrivia
+                        || kind == SyntaxKind.DocumentationCommentExteriorTrivia;
+                }
+
+                return false;
             }
         }
     }

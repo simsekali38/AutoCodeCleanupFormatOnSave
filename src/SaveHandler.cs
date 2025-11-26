@@ -41,7 +41,7 @@ namespace AutoCodeCleanupFormatOnSave
                 var filePath = textDoc.FilePath;
 
                 var dte = Package.GetGlobalService(typeof(DTE)) as DTE2;
-                ProjectItem item = dte.Solution?.FindProjectItem(filePath);
+                ProjectItem item = dte?.Solution?.FindProjectItem(filePath);
 
                 if (string.IsNullOrEmpty(item?.ContainingProject?.FullName))
                 {
@@ -51,7 +51,7 @@ namespace AutoCodeCleanupFormatOnSave
 
             var options = GeneralOptions.Instance;
 
-            if (!options.Enabled && !options.RemoveComments)
+            if (!options.Enabled && options.CommentMode == CommentRemovalMode.None)
             {
                 return true;
             }
@@ -71,19 +71,6 @@ namespace AutoCodeCleanupFormatOnSave
         public CommandState GetCommandState(SaveCommandArgs args)
         {
             return CommandState.Available;
-        }
-
-        private static bool IsCSharpDocument(ITextDocument textDocument)
-        {
-            if (textDocument is null)
-            {
-                return false;
-            }
-
-            var filePath = textDocument.FilePath;
-
-            return !string.IsNullOrEmpty(filePath) &&
-                   filePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

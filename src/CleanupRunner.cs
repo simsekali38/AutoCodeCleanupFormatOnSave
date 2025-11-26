@@ -15,17 +15,17 @@ namespace AutoCodeCleanupFormatOnSave
 
             var options = GeneralOptions.Instance;
 
-            if (!options.Enabled && !options.RemoveComments)
+            if (!options.Enabled && options.CommentMode == CommentRemovalMode.None)
             {
                 return;
             }
 
-            if (options.RemoveComments &&
+            if (options.CommentMode != CommentRemovalMode.None &&
                 subjectBuffer.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc) &&
                 doc != null &&
                 doc.FilePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
             {
-                CommentRemovalService.RemoveComments(subjectBuffer);
+                CommentRemovalService.RemoveComments(subjectBuffer, options.CommentMode);
             }
 
             if (!options.Enabled)

@@ -49,6 +49,120 @@ namespace AutoCodeCleanupFormatOnSave
             var cleanupFileItem = new OleMenuCommand(OnCleanupFileClicked, cleanupFileId);
             cleanupFileItem.BeforeQueryStatus += CleanupFile_BeforeQueryStatus;
             commandService.AddCommand(cleanupFileItem);
+
+            RegisterCommentModeCommands(commandService);
+        }
+
+        private static void RegisterCommentModeCommands(OleMenuCommandService commandService)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsNone, CommentRemovalMode.None);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsLine, CommentRemovalMode.Line);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsBlock, CommentRemovalMode.Block);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsXml, CommentRemovalMode.XmlDoc);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsAll, CommentRemovalMode.All);
+
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsNoneSolution, CommentRemovalMode.None);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsLineSolution, CommentRemovalMode.Line);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsBlockSolution, CommentRemovalMode.Block);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsXmlSolution, CommentRemovalMode.XmlDoc);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsAllSolution, CommentRemovalMode.All);
+
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsNoneProject, CommentRemovalMode.None);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsLineProject, CommentRemovalMode.Line);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsBlockProject, CommentRemovalMode.Block);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsXmlProject, CommentRemovalMode.XmlDoc);
+            AddCommentModeCommand(commandService, PackageIds.RemoveCommentsAllProject, CommentRemovalMode.All);
+        }
+
+        private static void AddCommentModeCommand(
+            OleMenuCommandService commandService,
+            int commandId,
+            CommentRemovalMode mode)
+        {
+            var id = new CommandID(PackageGuids.GuidAutoCodeCleanupFormatOnSavePackageCmdSet, commandId);
+
+            var item = new OleMenuCommand((s, e) => SetCommentMode(mode), id);
+
+            item.BeforeQueryStatus += (s, e) =>
+            {
+                ThreadHelper.ThrowIfNotOnUIThread();
+                var btn = (OleMenuCommand)s;
+
+                btn.Checked = GeneralOptions.Instance.CommentMode == mode;
+
+                btn.Visible =
+                    CleanupSelection.HasSupportedSelectedFiles() ||
+                    CleanupSelection.IsProjectSelected() ||
+                    CleanupSelection.IsSolutionSelected();
+
+                btn.Enabled = btn.Visible;
+            };
+
+            commandService.AddCommand(item);
+        }
+
+        private static void SetCommentMode(CommentRemovalMode mode)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            GeneralOptions.Instance.CommentMode = mode;
+            GeneralOptions.Instance.Save();
+
+            var bar = (Microsoft.VisualStudio.Shell.Interop.IVsStatusbar)ServiceProvider.GlobalProvider.GetService(typeof(Microsoft.VisualStudio.Shell.Interop.SVsStatusbar));
+
+            if (bar != null)
+            {
+                bar.SetText("Comment mode: " + mode);
+            }
+
+            if (!GeneralOptions.Instance.Enabled)
+            {
+                return;
+            }
+
+            StartCleanupForCurrentSelection();
+        }
+
+        private static void StartCleanupForCurrentSelection()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            if (_cts != null)
+            {
+                return;
+            }
+
+            _cts = new CancellationTokenSource();
+            var token = _cts.Token;
+
+#pragma warning disable VSSDK007
+            ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            {
+                try
+                {
+                    if (CleanupSelection.IsSolutionSelected())
+                    {
+                        await CleanupEngine.RunForSolutionAsync(token);
+                    }
+                    else if (CleanupSelection.IsProjectSelected())
+                    {
+                        await CleanupEngine.RunForSelectedProjectsAsync(token);
+                    }
+                    else if (CleanupSelection.HasSupportedSelectedFiles())
+                    {
+                        var files = CleanupSelection.GetSelectedFiles();
+                        await CleanupEngine.RunForFilesAsync(files, token);
+                    }
+                }
+                finally
+                {
+                    _cts?.Dispose();
+                    _cts = null;
+                }
+            }).FileAndForget("AutoCodeCleanupFormatOnSave/AutoCleanupAfterModeChange");
+#pragma warning restore VSSDK007
         }
 
         private static void RunOnSave_BeforeQueryStatus(object sender, EventArgs e)
@@ -106,7 +220,7 @@ namespace AutoCodeCleanupFormatOnSave
                 return;
             }
 
-            _cts = new System.Threading.CancellationTokenSource();
+            _cts = new CancellationTokenSource();
             var token = _cts.Token;
 
             var files = CleanupSelection.GetSelectedFiles();
@@ -188,7 +302,7 @@ namespace AutoCodeCleanupFormatOnSave
 
         private static async Task ExecuteCleanupAsync(bool scopeSolution, CancellationToken token)
         {
-            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(token);
 
             if (scopeSolution)
             {

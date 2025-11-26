@@ -1,45 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
-    <Metadata>
-        <Identity Id="0f6404b0-e96d-4305-8f30-6705d143757d" Version="1.0.3" Language="en-US" Publisher="Ali ŞİMŞEK" />
-        <DisplayName>Auto Code Clean &amp; Format On Save</DisplayName>
-        <Description xml:space="preserve">Automatically runs one of the selected Code Clean profiles when you save the document, so your code is always properly formatted and consistent with your coding style conventions. You can configure this behavior under Tools → Options. By default, existing comments are preserved and never removed; if you want comment cleanup as well, you must explicitly enable the related setting in Tools → Options.</Description>
-        <MoreInfo>https://github.com/simsekali38/AutoCodeCleanupFormatOnSave</MoreInfo>
-        <License>Resources\LICENSE</License>
-        <Icon>Resources\Icon.png</Icon>
-        <PreviewImage>Resources\Icon.png</PreviewImage>
-        <Tags>cleanup, formatting, removing</Tags>
-    </Metadata>
-    <Installation>
-        <!-- Community -->
-        <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,18.0)">
-            <ProductArchitecture>amd64</ProductArchitecture>
-        </InstallationTarget>
-        <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,18.0)">
-            <ProductArchitecture>arm64</ProductArchitecture>
-        </InstallationTarget>
+<PackageManifest Version="2.0.0"
+                 xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"
+                 xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+	<Metadata>
+		<Identity Id="0f6404b0-e96d-4305-8f30-6705d143757d"
+				  Version="1.1.0"
+				  Language="en-US"
+				  Publisher="Ali ŞİMŞEK" />
 
-        <!-- Pro -->
-        <InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="[17.0,18.0)">
-            <ProductArchitecture>amd64</ProductArchitecture>
-        </InstallationTarget>
-        <InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="[17.0,18.0)">
-            <ProductArchitecture>arm64</ProductArchitecture>
-        </InstallationTarget>
+		<DisplayName>Auto Code Clean &amp; Format On Save</DisplayName>
 
-        <!-- Enterprise -->
-        <InstallationTarget Id="Microsoft.VisualStudio.Enterprise" Version="[17.0,18.0)">
-            <ProductArchitecture>amd64</ProductArchitecture>
-        </InstallationTarget>
-        <InstallationTarget Id="Microsoft.VisualStudio.Enterprise" Version="[17.0,18.0)">
-            <ProductArchitecture>arm64</ProductArchitecture>
-        </InstallationTarget>
-    </Installation>
-    <Prerequisites>
-        <Prerequisite Id="Microsoft.VisualStudio.Component.CoreEditor" Version="[17.0,18.0)" DisplayName="Visual Studio core editor" />
-    </Prerequisites>
-    <Assets>
-        <Asset Type="Microsoft.VisualStudio.VsPackage" d:Source="Project" d:ProjectName="%CurrentProject%" Path="|%CurrentProject%;PkgdefProjectOutputGroup|" />
-        <Asset Type="Microsoft.VisualStudio.MefComponent" d:Source="Project" d:ProjectName="%CurrentProject%" Path="|%CurrentProject%|" />
-    </Assets>
+		<Description xml:space="preserve">
+Automatically runs Visual Studio Code Cleanup profiles on save so your code stays clean and consistent with your style settings.
+
+Features:
+- Run Code Cleanup Profile 1 or 2 automatically on save.
+- Right-click Solution / Project / File → Cleanup and Format to clean an entire scope.
+- Remove Comments menu with modes: None, Line (//), Block (/* */), XML Doc (///), All.
+  The selected mode is remembered and applied on save and manual cleanup.
+- Status Bar shows progress during large cleanups and displays the current comment mode.
+- Cleanup can be canceled by clicking the same Cleanup command again.
+- Files opened by the extension are automatically closed afterward if they weren’t open before.
+
+Configure everything under Tools → Options → Environment → More Settings → Auto Code Clean Format On Save.
+</Description>
+
+		<MoreInfo>https://github.com/simsekali38/AutoCodeCleanupFormatOnSave</MoreInfo>
+		<License>Resources\LICENSE</License>
+
+		<!-- README’yi Release Notes olarak kullanıyorsun; aynı bırakabiliriz -->
+		<ReleaseNotes>README</ReleaseNotes>
+
+		<Icon>Resources\Icon.png</Icon>
+		<PreviewImage>Resources\Icon.png</PreviewImage>
+
+		<Tags>code cleanup, format on save, solution cleanup, project cleanup, remove comments, csharp, vb, fsharp</Tags>
+	</Metadata>
+
+	<Installation>
+		<!-- Community -->
+		<InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,)">
+			<ProductArchitecture>amd64</ProductArchitecture>
+		</InstallationTarget>
+		<InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,)">
+			<ProductArchitecture>arm64</ProductArchitecture>
+		</InstallationTarget>
+
+		<!-- Pro -->
+		<InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="[17.0,)">
+			<ProductArchitecture>amd64</ProductArchitecture>
+		</InstallationTarget>
+		<InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="[17.0,)">
+			<ProductArchitecture>arm64</ProductArchitecture>
+		</InstallationTarget>
+
+		<!-- Enterprise -->
+		<InstallationTarget Id="Microsoft.VisualStudio.Enterprise" Version="[17.0,)">
+			<ProductArchitecture>amd64</ProductArchitecture>
+		</InstallationTarget>
+		<InstallationTarget Id="Microsoft.VisualStudio.Enterprise" Version="[17.0,)">
+			<ProductArchitecture>arm64</ProductArchitecture>
+		</InstallationTarget>
+	</Installation>
+
+	<Prerequisites>
+		<Prerequisite Id="Microsoft.VisualStudio.Component.CoreEditor"
+					  Version="[17.0,)"
+					  DisplayName="Visual Studio core editor" />
+	</Prerequisites>
+
+	<Assets>
+		<Asset Type="Microsoft.VisualStudio.VsPackage"
+			   d:Source="Project"
+			   d:ProjectName="%CurrentProject%"
+			   Path="|%CurrentProject%;PkgdefProjectOutputGroup|" />
+		<Asset Type="Microsoft.VisualStudio.MefComponent"
+			   d:Source="Project"
+			   d:ProjectName="%CurrentProject%"
+			   Path="|%CurrentProject%|" />
+	</Assets>
 </PackageManifest>

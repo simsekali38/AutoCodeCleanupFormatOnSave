@@ -28,5 +28,32 @@ namespace AutoCodeCleanupFormatOnSave
 
         public const int MyItemGroup = 0x1022;
         public const int CleanupAndFormatFile = 0x0202;
+
+        public const int RemoveCommentsMenu = 0x0300;
+        public const int RemoveCommentsMenuGroup = 0x0301;
+
+        public const int RemoveCommentsNone = 0x0310;
+        public const int RemoveCommentsLine = 0x0311;
+        public const int RemoveCommentsBlock = 0x0312;
+        public const int RemoveCommentsXml = 0x0313;
+        public const int RemoveCommentsAll = 0x0314;
+
+        public const int RemoveCommentsMenuSolution = 0x0320;
+        public const int RemoveCommentsMenuGroupSolution = 0x0321;
+
+        public const int RemoveCommentsNoneSolution = 0x0322;
+        public const int RemoveCommentsLineSolution = 0x0323;
+        public const int RemoveCommentsBlockSolution = 0x0324;
+        public const int RemoveCommentsXmlSolution = 0x0325;
+        public const int RemoveCommentsAllSolution = 0x0326;
+
+        public const int RemoveCommentsMenuProject = 0x0330;
+        public const int RemoveCommentsMenuGroupProject = 0x0331;
+
+        public const int RemoveCommentsNoneProject = 0x0332;
+        public const int RemoveCommentsLineProject = 0x0333;
+        public const int RemoveCommentsBlockProject = 0x0334;
+        public const int RemoveCommentsXmlProject = 0x0335;
+        public const int RemoveCommentsAllProject = 0x0336;
     }
 }
