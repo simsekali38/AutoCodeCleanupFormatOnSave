@@ -23,6 +23,12 @@ namespace AutoCodeCleanupFormatOnSave
         [DefaultValue(false)]
         public bool RemoveComments { get; set; }
 
+        [Category("Cleanup")]
+        [DisplayName("Fast mode (no tabs)")]
+        [Description("Runs Code Cleanup using an invisible editor. Much faster on large solutions.")]
+        [DefaultValue(false)]
+        public bool FastMode { get; set; } = true;
+
         public enum CodeCleanupProfile
         {
             Profile1,

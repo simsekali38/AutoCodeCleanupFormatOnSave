@@ -58,26 +58,7 @@ namespace AutoCodeCleanupFormatOnSave
 
             try
             {
-                if (options.RemoveComments && IsCSharpDocument(textDoc))
-                {
-                    CommentRemovalService.RemoveComments(args.SubjectBuffer);
-                }
-
-                if (options.Enabled)
-                {
-                    IEditorCommandHandlerService service = _commandService.GetService(args.TextView);
-
-                    if (options.Profile == GeneralOptions.CodeCleanupProfile.Profile1)
-                    {
-                        var cmd = new CodeCleanUpDefaultProfileCommandArgs(args.TextView, args.SubjectBuffer);
-                        service.Execute((v, b) => cmd, null);
-                    }
-                    else if (options.Profile == GeneralOptions.CodeCleanupProfile.Profile2)
-                    {
-                        var cmd = new CodeCleanUpCustomProfileCommandArgs(args.TextView, args.SubjectBuffer);
-                        service.Execute((v, b) => cmd, null);
-                    }
-                }
+                CleanupRunner.RunForView(args.TextView, args.SubjectBuffer);
             }
             catch (Exception ex)
             {

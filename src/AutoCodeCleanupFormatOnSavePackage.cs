@@ -14,13 +14,17 @@ namespace AutoCodeCleanupFormatOnSave
     [ProvideAutoLoad(UICONTEXT.CSharpProject_string, PackageAutoLoadFlags.BackgroundLoad)]
     [ProvideAutoLoad(UICONTEXT.VBProject_string, PackageAutoLoadFlags.BackgroundLoad)]
     [ProvideAutoLoad(UICONTEXT.FSharpProject_string, PackageAutoLoadFlags.BackgroundLoad)]
-    [Guid(PackageGuids.guidAutoCodeCleanupFormatOnSavePackageString)]
+    [Guid(PackageGuids.GuidAutoCodeCleanupFormatOnSavePackageString)]
     [ProvideMenuResource("Menus.ctmenu", 1)]
     public sealed class AutoCodeCleanupFormatOnSavePackage : AsyncPackage
     {
         protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
+            await base.InitializeAsync(cancellationToken, progress);
             await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+
+            CleanupServices.Initialize(this);
+
             await RunOnSave.InitializeAsync(this);
         }
     }

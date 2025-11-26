@@ -48,7 +48,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="AutoCodeCleanupFormatOnSavePackage.cs" />
+    <Compile Include="CleanupEngine.cs" />
+    <Compile Include="CleanupRunner.cs" />
+    <Compile Include="CleanupSelection.cs" />
+    <Compile Include="CleanupServices.cs" />
     <Compile Include="CommentRemovalService.cs" />
+    <Compile Include="InvisibleCleanupRunner.cs" />
     <Compile Include="VSCommandTable.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

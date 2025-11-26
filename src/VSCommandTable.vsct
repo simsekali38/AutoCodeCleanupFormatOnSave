@@ -1,31 +1,91 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
-  <Extern href="stdidcmd.h"/>
-  <Extern href="vsshlids.h"/>
+	<Extern href="stdidcmd.h"/>
+	<Extern href="vsshlids.h"/>
 
-  <Commands package="guidAutoCodeCleanupFormatOnSavePackage">
-    <Buttons>
-      <Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet" id="RunOnSave" priority="0x0300" type="Button">
-        <Parent guid="guidEditorCommands" id="IDG_CTX_CODECLEANUP_PROFILES" />
-        <Strings>
-          <ButtonText>Run on Save</ButtonText>
-          <LocCanonicalName>.CodeCleanup.RunOnSave</LocCanonicalName>
-        </Strings>
-      </Button>
-    </Buttons>
-  </Commands>
+	<Commands package="guidAutoCodeCleanupFormatOnSavePackage">
 
-  <Symbols>
-    <GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackage" value="{aee4d337-3c9a-4f9b-86ae-6dd7bd751bd5}" />
-    <GuidSymbol name="guidValidFile" value="{e53facf8-0840-4d99-bd57-fafcb7de25e4}" />
-    
-    <GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackageCmdSet" value="{d8b9208d-7e71-4fbe-9c53-6950c7c5679b}">
-      <IDSymbol name="RunOnSave" value="0x0100" />
-    </GuidSymbol>
+		<!-- Yeni gruplar -->
+		<Groups>
+			<!-- Solution sağ tık menüsüne grup -->
+			<Group guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				   id="MySolutionGroup"
+				   priority="0x0550">
+				<Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_SOLNNODE" />
+			</Group>
 
-    <GuidSymbol name="guidEditorCommands" value="{160961B3-909D-4B28-9353-A1BEF587B4A6}">
-      <IDSymbol name="IDG_CTX_CODECLEANUP_PROFILES" value="0x0025" />
-    </GuidSymbol>
-  </Symbols>
+			<!-- Project sağ tık menüsüne grup -->
+			<Group guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				   id="MyProjectGroup"
+				   priority="0x0550">
+				<Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_PROJNODE" />
+			</Group>
+		</Groups>
+
+		<Buttons>
+			<!-- VAR OLAN: Code Cleanup Profiles menüsü içindeki Run on Save -->
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="RunOnSave"
+					priority="0x0300"
+					type="Button">
+				<Parent guid="guidEditorCommands" id="IDG_CTX_CODECLEANUP_PROFILES" />
+				<Strings>
+					<ButtonText>Run on Save</ButtonText>
+					<LocCanonicalName>.CodeCleanup.RunOnSave</LocCanonicalName>
+				</Strings>
+			</Button>
+
+			<!-- YENİ: Solution sağ tık menüsünde Cleanup and Format -->
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="CleanupAndFormatSolution"
+					priority="0x0100"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="MySolutionGroup" />
+				<Strings>
+					<ButtonText>Cleanup and Format</ButtonText>
+					<LocCanonicalName>.CodeCleanup.CleanupAndFormatSolution</LocCanonicalName>
+				</Strings>
+			</Button>
+
+			<!-- YENİ: Project sağ tık menüsünde Cleanup and Format -->
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="CleanupAndFormatProject"
+					priority="0x0100"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="MyProjectGroup" />
+				<Strings>
+					<ButtonText>Cleanup and Format</ButtonText>
+					<LocCanonicalName>.CodeCleanup.CleanupAndFormatProject</LocCanonicalName>
+				</Strings>
+			</Button>
+
+		</Buttons>
+	</Commands>
+
+	<Symbols>
+		<GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackage" value="{aee4d337-3c9a-4f9b-86ae-6dd7bd751bd5}" />
+		<GuidSymbol name="guidValidFile" value="{e53facf8-0840-4d99-bd57-fafcb7de25e4}" />
+
+		<!-- Komut setin -->
+		<GuidSymbol name="guidAutoCodeCleanupFormatOnSavePackageCmdSet" value="{d8b9208d-7e71-4fbe-9c53-6950c7c5679b}">
+			<!-- Var olan komut -->
+			<IDSymbol name="RunOnSave" value="0x0100" />
+
+			<!-- Yeni gruplar -->
+			<IDSymbol name="MySolutionGroup" value="0x1020" />
+			<IDSymbol name="MyProjectGroup" value="0x1021" />
+
+			<!-- Yeni komutlar -->
+			<IDSymbol name="CleanupAndFormatSolution" value="0x0200" />
+			<IDSymbol name="CleanupAndFormatProject" value="0x0201" />
+		</GuidSymbol>
+
+		<!-- Code Cleanup Profiles context menüsü -->
+		<GuidSymbol name="guidEditorCommands" value="{160961B3-909D-4B28-9353-A1BEF587B4A6}">
+			<IDSymbol name="IDG_CTX_CODECLEANUP_PROFILES" value="0x0025" />
+		</GuidSymbol>
+	</Symbols>
 </CommandTable>
