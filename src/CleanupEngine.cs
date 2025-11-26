@@ -48,6 +48,18 @@ namespace AutoCodeCleanupFormatOnSave
             await RunForProjectsAsync(projects, token);
         }
 
+        public static async Task RunForFilesAsync(IEnumerable<string> files, CancellationToken token)
+        {
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(token);
+
+            var targetFiles = files
+                .Where(IsSupportedFile)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            await CleanupFilesAsync(targetFiles, token);
+        }
+
         private static async Task RunForProjectsAsync(IEnumerable<Project> projects, CancellationToken token)
         {
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(token);

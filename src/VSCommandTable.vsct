@@ -21,6 +21,13 @@
 				   priority="0x0550">
 				<Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_PROJNODE" />
 			</Group>
+
+			<!-- File / Item node context menu grubu -->
+			<Group guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+				   id="MyItemGroup"
+				   priority="0x0600">
+				<Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_ITEMNODE" />
+			</Group>
 		</Groups>
 
 		<Buttons>
@@ -62,6 +69,19 @@
 				</Strings>
 			</Button>
 
+			<!-- File / Item node için Cleanup and Format -->
+			<Button guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+					id="CleanupAndFormatFile"
+					priority="0x0100"
+					type="Button">
+				<Parent guid="guidAutoCodeCleanupFormatOnSavePackageCmdSet"
+						id="MyItemGroup" />
+				<Strings>
+					<ButtonText>Cleanup and Format</ButtonText>
+					<LocCanonicalName>.CodeCleanup.CleanupAndFormatFile</LocCanonicalName>
+				</Strings>
+			</Button>
+
 		</Buttons>
 	</Commands>
 
@@ -77,10 +97,13 @@
 			<!-- Yeni gruplar -->
 			<IDSymbol name="MySolutionGroup" value="0x1020" />
 			<IDSymbol name="MyProjectGroup" value="0x1021" />
+			<IDSymbol name="MyItemGroup" value="0x1022" />
 
 			<!-- Yeni komutlar -->
 			<IDSymbol name="CleanupAndFormatSolution" value="0x0200" />
 			<IDSymbol name="CleanupAndFormatProject" value="0x0201" />
+			<IDSymbol name="CleanupAndFormatFile" value="0x0202" />
+
 		</GuidSymbol>
 
 		<!-- Code Cleanup Profiles context menüsü -->

@@ -25,5 +25,8 @@ namespace AutoCodeCleanupFormatOnSave
 
         public const int CleanupAndFormatSolution = 0x0200;
         public const int CleanupAndFormatProject = 0x0201;
+
+        public const int MyItemGroup = 0x1022;
+        public const int CleanupAndFormatFile = 0x0202;
     }
 }

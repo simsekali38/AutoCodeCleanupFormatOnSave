@@ -41,6 +41,14 @@ namespace AutoCodeCleanupFormatOnSave
             var cleanupProjItem = new OleMenuCommand(OnCleanupProjectClicked, cleanupProjId);
             cleanupProjItem.BeforeQueryStatus += CleanupProject_BeforeQueryStatus;
             commandService.AddCommand(cleanupProjItem);
+
+            var cleanupFileId = new CommandID(
+                PackageGuids.GuidAutoCodeCleanupFormatOnSavePackageCmdSet,
+                PackageIds.CleanupAndFormatFile);
+
+            var cleanupFileItem = new OleMenuCommand(OnCleanupFileClicked, cleanupFileId);
+            cleanupFileItem.BeforeQueryStatus += CleanupFile_BeforeQueryStatus;
+            commandService.AddCommand(cleanupFileItem);
         }
 
         private static void RunOnSave_BeforeQueryStatus(object sender, EventArgs e)
@@ -75,6 +83,48 @@ namespace AutoCodeCleanupFormatOnSave
 
             button.Visible = IsProjectNodeSelected();
             button.Enabled = button.Visible;
+        }
+
+        private static void CleanupFile_BeforeQueryStatus(object sender, EventArgs e)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            var button = (OleMenuCommand)sender;
+
+            button.Visible = CleanupSelection.HasSupportedSelectedFiles();
+            button.Enabled = button.Visible;
+        }
+
+        private static void OnCleanupFileClicked(object sender, EventArgs e)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            if (_cts != null)
+            {
+                _cts.Cancel();
+                _cts.Dispose();
+                _cts = null;
+                return;
+            }
+
+            _cts = new System.Threading.CancellationTokenSource();
+            var token = _cts.Token;
+
+            var files = CleanupSelection.GetSelectedFiles();
+
+#pragma warning disable VSSDK007
+            ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            {
+                try
+                {
+                    await CleanupEngine.RunForFilesAsync(files, token);
+                }
+                finally
+                {
+                    _cts?.Dispose();
+                    _cts = null;
+                }
+            }).FileAndForget("AutoCodeCleanupFormatOnSave/CleanupFiles");
+#pragma warning restore VSSDK007
         }
 
         private static bool IsSolutionNodeSelected()
