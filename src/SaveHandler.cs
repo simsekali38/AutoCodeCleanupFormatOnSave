@@ -58,6 +58,11 @@ namespace AutoCodeCleanupFormatOnSave
 
             try
             {
+                if (options.RemoveComments && IsCSharpDocument(textDoc))
+                {
+                    CommentRemovalService.RemoveComments(args.SubjectBuffer);
+                }
+
                 if (options.Enabled)
                 {
                     IEditorCommandHandlerService service = _commandService.GetService(args.TextView);
@@ -72,11 +77,6 @@ namespace AutoCodeCleanupFormatOnSave
                         var cmd = new CodeCleanUpCustomProfileCommandArgs(args.TextView, args.SubjectBuffer);
                         service.Execute((v, b) => cmd, null);
                     }
-                }
-
-                if (options.RemoveComments && IsCSharpDocument(textDoc))
-                {
-                    CommentRemovalService.RemoveComments(args.SubjectBuffer);
                 }
             }
             catch (Exception ex)
