@@ -29,6 +29,18 @@ namespace AutoCodeCleanupFormatOnSave
         [DefaultValue(CommentRemovalMode.None)]
         public CommentRemovalMode CommentMode { get; set; } = CommentRemovalMode.None;
 
+        [Category("StyleCop")]
+        [DisplayName("Apply StyleCop fixes")]
+        [Description("Applies StyleCop rules to fix code style issues (using directives order, formatting, etc.).")]
+        [DefaultValue(true)]
+        public bool ApplyStyleCopFixes { get; set; } = true;
+
+        [Category("StyleCop")]
+        [DisplayName("Regenerate XML documentation")]
+        [Description("Removes existing XML docs and inserts auto-generated summaries/param tags.")]
+        [DefaultValue(false)]
+        public bool RegenerateXmlDocComments { get; set; } = false;
+
         public enum CodeCleanupProfile
         {
             Profile1,

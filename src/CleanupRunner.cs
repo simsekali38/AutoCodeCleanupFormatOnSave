@@ -2,7 +2,6 @@
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
-using Microsoft.VisualStudio.Text.Editor.Commanding;
 using Microsoft.VisualStudio.Text.Editor.Commanding.Commands;
 
 namespace AutoCodeCleanupFormatOnSave
@@ -14,18 +13,27 @@ namespace AutoCodeCleanupFormatOnSave
             ThreadHelper.ThrowIfNotOnUIThread();
 
             var options = GeneralOptions.Instance;
-
             if (!options.Enabled && options.CommentMode == CommentRemovalMode.None)
             {
                 return;
             }
 
-            if (options.CommentMode != CommentRemovalMode.None &&
-                subjectBuffer.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc) &&
-                doc != null &&
-                doc.FilePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            // C# dosyası mı?
+            subjectBuffer.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc);
+            bool isCSharpFile = doc != null &&
+                doc.FilePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
+
+            if (isCSharpFile)
             {
-                CommentRemovalService.RemoveComments(subjectBuffer, options.CommentMode);
+                if (options.CommentMode != CommentRemovalMode.None)
+                {
+                    CommentRemovalService.RemoveComments(subjectBuffer, options.CommentMode);
+                }
+
+                if (options.ApplyStyleCopFixes)
+                {
+                    StyleCopFixService.ApplyFixes(subjectBuffer);
+                }
             }
 
             if (!options.Enabled)
@@ -33,18 +41,42 @@ namespace AutoCodeCleanupFormatOnSave
                 return;
             }
 
-            IEditorCommandHandlerService service =
-                CleanupServices.EditorCommandFactory.GetService(textView);
+            if (textView == null || textView.IsClosed)
+            {
+                return;
+            }
+
+            // View gerçekten bu buffer'ı mı gösteriyor?
+            if (textView.TextBuffer != subjectBuffer &&
+                textView.TextDataModel?.DocumentBuffer != subjectBuffer)
+            {
+                return;
+            }
+
+            var factory = CleanupServices.EditorCommandFactory;
+            if (factory == null)
+            {
+                return;
+            }
+
+            var handlerService =
+                factory.GetService(textView) ??
+                factory.GetService(textView, subjectBuffer);
+
+            if (handlerService == null)
+            {
+                return;
+            }
 
             if (options.Profile == GeneralOptions.CodeCleanupProfile.Profile1)
             {
                 var cmd = new CodeCleanUpDefaultProfileCommandArgs(textView, subjectBuffer);
-                service.Execute((v, b) => cmd, null);
+                handlerService.Execute((v, b) => cmd, null);
             }
-            else if (options.Profile == GeneralOptions.CodeCleanupProfile.Profile2)
+            else
             {
                 var cmd = new CodeCleanUpCustomProfileCommandArgs(textView, subjectBuffer);
-                service.Execute((v, b) => cmd, null);
+                handlerService.Execute((v, b) => cmd, null);
             }
         }
     }
