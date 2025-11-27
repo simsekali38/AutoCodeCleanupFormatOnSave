@@ -22,7 +22,6 @@ namespace AutoCodeCleanupFormatOnSave
 {
     internal static class StyleCopFixService
     {
-
         private const int _maxDiagnosticsPerRun = 200;
 
         private static readonly object Gate = new object();
@@ -652,9 +651,9 @@ namespace AutoCodeCleanupFormatOnSave
                 }
             }
 
-            EnsureBlankLineAfterLastUsing(rootUsings);
+            headerTrivia = NormalizeEndsWithSingleBlankLine(headerTrivia);
 
-            headerTrivia = EnsureEndsWithBlankLine(headerTrivia);
+            EnsureBlankLineAfterLastUsing(rootUsings);
 
             updatedRoot = updatedRoot
                 .WithLeadingTrivia(headerTrivia)
@@ -663,57 +662,78 @@ namespace AutoCodeCleanupFormatOnSave
             return updatedRoot.ToFullString();
         }
 
-        private static void EnsureBlankLineAfterLastUsing(List<UsingDirectiveSyntax> rootUsings)
+        private static void EnsureBlankLineAfterLastUsing(List<UsingDirectiveSyntax> usings)
         {
-            if (rootUsings == null || rootUsings.Count == 0)
+            if (usings == null || usings.Count == 0)
             {
                 return;
             }
 
-            int lastIndex = rootUsings.Count - 1;
-            UsingDirectiveSyntax lastUsing = rootUsings[lastIndex];
+            int lastIndex = usings.Count - 1;
+            UsingDirectiveSyntax lastUsing = usings[lastIndex];
 
             SyntaxTriviaList trailing = lastUsing.GetTrailingTrivia();
 
-            int eolCount = trailing.Count(t => t.IsKind(SyntaxKind.EndOfLineTrivia));
+            trailing = RemoveTerminalWhitespaceAndEol(trailing);
 
-            if (eolCount < 2)
+            trailing = trailing
+                .Add(SyntaxFactory.ElasticCarriageReturnLineFeed)
+                .Add(SyntaxFactory.ElasticCarriageReturnLineFeed);
+
+            usings[lastIndex] = lastUsing.WithTrailingTrivia(trailing);
+        }
+
+        private static SyntaxTriviaList NormalizeEndsWithSingleBlankLine(SyntaxTriviaList trivia)
+        {
+            if (trivia.Count == 0)
             {
-                trailing = trailing.Add(SyntaxFactory.ElasticCarriageReturnLineFeed);
-                trailing = trailing.Add(SyntaxFactory.ElasticCarriageReturnLineFeed);
+                return trivia;
             }
-            else if (eolCount > 2)
+
+            trivia = RemoveTerminalWhitespaceAndEol(trivia);
+
+            trivia = trivia
+                .Add(SyntaxFactory.ElasticCarriageReturnLineFeed)
+                .Add(SyntaxFactory.ElasticCarriageReturnLineFeed);
+
+            return trivia;
+        }
+
+        private static SyntaxTriviaList RemoveTerminalWhitespaceAndEol(SyntaxTriviaList trivia)
+        {
+            if (trivia.Count == 0)
             {
+                return trivia;
+            }
 
-                var kept = new List<SyntaxTrivia>();
-                int keptEol = 0;
+            int end = trivia.Count - 1;
 
-                foreach (var t in trailing)
+            while (end >= 0)
+            {
+                SyntaxTrivia t = trivia[end];
+
+                if (t.IsKind(SyntaxKind.WhitespaceTrivia) ||
+                    t.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
-                    if (t.IsKind(SyntaxKind.EndOfLineTrivia))
-                    {
-                        if (keptEol < 2)
-                        {
-                            kept.Add(t);
-                            keptEol++;
-                        }
-
-                        continue;
-                    }
-
-                    if (keptEol < 2)
-                    {
-
-                        continue;
-                    }
-
-                    kept.Add(t);
+                    end--;
+                    continue;
                 }
 
-                trailing = SyntaxFactory.TriviaList(kept);
+                break;
             }
 
-            rootUsings[lastIndex] = lastUsing.WithTrailingTrivia(trailing);
+            if (end == trivia.Count - 1)
+            {
+                return trivia;
+            }
+
+            var kept = new List<SyntaxTrivia>();
+            for (int i = 0; i <= end; i++)
+            {
+                kept.Add(trivia[i]);
+            }
+
+            return SyntaxFactory.TriviaList(kept);
         }
 
         private static SyntaxTriviaList ExtractFileHeaderTrivia(CompilationUnitSyntax root)
@@ -933,7 +953,6 @@ namespace AutoCodeCleanupFormatOnSave
 
             public override SyntaxNode VisitDestructorDeclaration(DestructorDeclarationSyntax node)
             {
-
                 return node;
             }
 
@@ -1220,7 +1239,6 @@ namespace AutoCodeCleanupFormatOnSave
                     }
                     else if (t.IsKind(SyntaxKind.WhitespaceTrivia))
                     {
-
                     }
                     else
                     {
@@ -1256,7 +1274,7 @@ namespace AutoCodeCleanupFormatOnSave
                 return SyntaxFactory.TriviaList(list);
             }
 
-            private static SyntaxTriviaList RemoveInitialEndOfLine(SyntaxTriviaList leading)
+            private static SyntaxTriviaList RemoveLeadingWhitespaceAndEndOfLines(SyntaxTriviaList leading)
             {
                 if (leading.Count == 0)
                 {
@@ -1265,16 +1283,18 @@ namespace AutoCodeCleanupFormatOnSave
 
                 int start = 0;
 
-                while (start < leading.Count &&
-                       leading[start].IsKind(SyntaxKind.WhitespaceTrivia))
+                while (start < leading.Count)
                 {
-                    start++;
-                }
+                    SyntaxTrivia t = leading[start];
 
-                while (start < leading.Count &&
-                       leading[start].IsKind(SyntaxKind.EndOfLineTrivia))
-                {
-                    start++;
+                    if (t.IsKind(SyntaxKind.WhitespaceTrivia) ||
+                        t.IsKind(SyntaxKind.EndOfLineTrivia))
+                    {
+                        start++;
+                        continue;
+                    }
+
+                    break;
                 }
 
                 if (start == 0)
@@ -1293,7 +1313,6 @@ namespace AutoCodeCleanupFormatOnSave
 
             private static SyntaxTriviaList EnsureBlankLineBeforeDoc(SyntaxNode node, SyntaxTriviaList leading)
             {
-
                 SyntaxToken firstToken = node.GetFirstToken(includeZeroWidth: true);
                 SyntaxToken prevToken = firstToken.GetPreviousToken(includeZeroWidth: true);
 
@@ -1336,7 +1355,7 @@ namespace AutoCodeCleanupFormatOnSave
             }
 
             private T ApplyDocs<T>(T node, DocCommentInfo info)
-                where T : SyntaxNode
+       where T : SyntaxNode
             {
                 if (info == null || string.IsNullOrWhiteSpace(info.Summary))
                 {
@@ -1350,15 +1369,29 @@ namespace AutoCodeCleanupFormatOnSave
                     return node;
                 }
 
-                leading = TrimLeadingBlankLines(leading);
-
                 string indent = GetIndentation(leading);
+
                 string commentText = BuildDocComment(indent, info);
                 SyntaxTriviaList docTrivia = SyntaxFactory.ParseLeadingTrivia(commentText);
 
-                SyntaxTriviaList prefix = CreateFixedPrefix(node);
+                SyntaxToken firstToken = node.GetFirstToken(includeZeroWidth: true);
+                SyntaxToken prevToken = firstToken.GetPreviousToken(includeZeroWidth: true);
 
-                SyntaxTriviaList leadingAfterDoc = RemoveInitialEndOfLine(leading);
+                bool prevIsOpenBrace =
+                    prevToken.IsKind(SyntaxKind.OpenBraceToken) ||
+                    prevToken.IsKind(SyntaxKind.None);
+
+                int prefixCount = prevIsOpenBrace ? 1 : 2;
+
+                var prefixList = new List<SyntaxTrivia>();
+                for (int i = 0; i < prefixCount; i++)
+                {
+                    prefixList.Add(SyntaxFactory.ElasticCarriageReturnLineFeed);
+                }
+
+                SyntaxTriviaList prefix = SyntaxFactory.TriviaList(prefixList);
+
+                SyntaxTriviaList leadingAfterDoc = RemoveLeadingWhitespaceAndEndOfLines(leading);
 
                 SyntaxTriviaList newLeading = prefix.AddRange(docTrivia).AddRange(leadingAfterDoc);
 
