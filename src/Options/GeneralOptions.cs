@@ -51,19 +51,15 @@ namespace AutoCodeCleanupFormatOnSave
         [DisplayName("Header Template")]
         [Description("Header to be inserted. Tokens: {year}, {user}, {file}, {company}.")]
         [DefaultValue(
-            @"// ----------------------------------------------------------------------
-            // <copyright file=""{file}"" company=""{company}"">
+            @"// <copyright file=""{file}"" company=""{company}"">
             // Copyright (c) {company}. All rights reserved {year}.
             // </copyright>
-            // <author>{user}</author>
-            // ----------------------------------------------------------------------")]
+            // <author>{user}</author>            ")]
         public string FileHeaderTemplate { get; set; } =
-            @"// ----------------------------------------------------------------------
-            // <copyright file=""{file}"" company=""{company}"">
+            @"// <copyright file=""{file}"" company=""{company}"">
             // Copyright (c) {company}. All rights reserved {year}.
             // </copyright>
-            // <author>{user}</author>
-            // ----------------------------------------------------------------------";
+            // <author>{user}</author>";
 
         [Category("StyleCop")]
         [DisplayName("Fix Existing Header")]

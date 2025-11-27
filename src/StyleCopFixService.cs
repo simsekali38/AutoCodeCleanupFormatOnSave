@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -92,7 +93,7 @@ namespace AutoCodeCleanupFormatOnSave
                     return false;
                 }
 
-                fixedText = PostProcessFixedText(fixedText);
+                fixedText = PostProcessFixedText(fixedText, textDoc.FilePath);
 
                 if (!fixedText.EndsWith(Environment.NewLine, StringComparison.Ordinal))
                 {
@@ -599,7 +600,7 @@ namespace AutoCodeCleanupFormatOnSave
             return true;
         }
 
-        private static string PostProcessFixedText(string text)
+        private static string PostProcessFixedText(string text, string filePath)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -607,6 +608,8 @@ namespace AutoCodeCleanupFormatOnSave
             }
 
             string updated = MoveUsingsOutsideNamespaces(text);
+
+            updated = EnsureFileHeader(updated, filePath);
 
             if (GeneralOptions.Instance != null &&
                 GeneralOptions.Instance.RegenerateXmlDocComments)
@@ -660,6 +663,167 @@ namespace AutoCodeCleanupFormatOnSave
                 .WithUsings(SyntaxFactory.List(rootUsings));
 
             return updatedRoot.ToFullString();
+        }
+
+        private static string EnsureFileHeader(string text, string filePath)
+        {
+            GeneralOptions options = GeneralOptions.Instance;
+            if (options == null ||
+                !options.EnableFileHeader ||
+                string.IsNullOrWhiteSpace(options.FileHeaderTemplate))
+            {
+                return text;
+            }
+
+            SyntaxTree tree = CSharpSyntaxTree.ParseText(text);
+            CompilationUnitSyntax root = tree.GetCompilationUnitRoot();
+
+            SyntaxTriviaList headerTrivia;
+            SyntaxTriviaList remainderTrivia;
+            bool hasExistingHeader = TryExtractExistingHeaderTrivia(
+                root.GetLeadingTrivia(),
+                out headerTrivia,
+                out remainderTrivia);
+
+            if (hasExistingHeader && !options.OverwriteExistingHeader)
+            {
+                return text;
+            }
+
+            remainderTrivia = RemoveLeadingWhitespaceAndEol(remainderTrivia);
+
+            string newline = DetectNewLine(text);
+            SyntaxTriviaList newHeaderTrivia = CreateHeaderTrivia(
+                options.FileHeaderTemplate,
+                filePath,
+                newline);
+
+            SyntaxTriviaList composedTrivia = newHeaderTrivia.AddRange(remainderTrivia);
+
+            CompilationUnitSyntax updatedRoot = root.WithLeadingTrivia(composedTrivia);
+            return updatedRoot.ToFullString();
+        }
+
+        private static SyntaxTriviaList CreateHeaderTrivia(string template, string filePath, string newline)
+        {
+            string normalizedTemplate = NormalizeTemplate(template, newline);
+            string headerWithTokens = ReplaceHeaderTokens(normalizedTemplate, filePath);
+            string headerText = EnsureTrailingBlankLine(headerWithTokens, newline);
+
+            return SyntaxFactory.ParseLeadingTrivia(headerText);
+        }
+
+        private static string NormalizeTemplate(string template, string newline)
+        {
+            if (string.IsNullOrEmpty(template))
+            {
+                return string.Empty;
+            }
+
+            string normalized = template
+                .Replace("\r\n", "\n")
+                .Replace("\r", "\n");
+
+            string[] lines = normalized.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                lines[i] = lines[i].TrimStart(' ', '\t');
+            }
+
+            return string.Join(newline, lines);
+        }
+
+        private static string ReplaceHeaderTokens(string template, string filePath)
+        {
+            string fileName = string.IsNullOrEmpty(filePath) ? string.Empty : Path.GetFileName(filePath);
+            string year = DateTime.Now.Year.ToString(CultureInfo.InvariantCulture);
+            string user = Environment.UserName ?? string.Empty;
+            string company = GetCompanyName();
+
+            return template
+                .Replace("{year}", year)
+                .Replace("{user}", user)
+                .Replace("{file}", fileName)
+                .Replace("{company}", company);
+        }
+
+        private static string EnsureTrailingBlankLine(string headerText, string newline)
+        {
+            if (string.IsNullOrEmpty(headerText))
+            {
+                return string.Empty;
+            }
+
+            string trimmed = headerText.TrimEnd();
+            return trimmed + newline + newline;
+        }
+
+        private static bool TryExtractExistingHeaderTrivia(
+            SyntaxTriviaList leadingTrivia,
+            out SyntaxTriviaList headerTrivia,
+            out SyntaxTriviaList remainderTrivia)
+        {
+            var headerItems = new List<SyntaxTrivia>();
+            bool sawComment = false;
+            int index = 0;
+
+            for (; index < leadingTrivia.Count; index++)
+            {
+                SyntaxTrivia trivia = leadingTrivia[index];
+                if (IsHeaderTrivia(trivia))
+                {
+                    headerItems.Add(trivia);
+                    if (IsCommentTrivia(trivia))
+                    {
+                        sawComment = true;
+                    }
+
+                    continue;
+                }
+
+                break;
+            }
+
+            headerTrivia = SyntaxFactory.TriviaList(headerItems);
+            remainderTrivia = SyntaxFactory.TriviaList(leadingTrivia.Skip(index));
+            return sawComment;
+        }
+
+        private static bool IsHeaderTrivia(SyntaxTrivia trivia)
+        {
+            return trivia.IsKind(SyntaxKind.WhitespaceTrivia) ||
+                   trivia.IsKind(SyntaxKind.EndOfLineTrivia) ||
+                   IsCommentTrivia(trivia);
+        }
+
+        private static bool IsCommentTrivia(SyntaxTrivia trivia)
+        {
+            return trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) ||
+                   trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) ||
+                   trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) ||
+                   trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia);
+        }
+
+        private static string DetectNewLine(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return Environment.NewLine;
+            }
+
+            return text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
+        }
+
+        private static string GetCompanyName()
+        {
+            Assembly executingAssembly = Assembly.GetExecutingAssembly();
+            if (executingAssembly == null)
+            {
+                return string.Empty;
+            }
+
+            AssemblyCompanyAttribute attribute = executingAssembly.GetCustomAttribute<AssemblyCompanyAttribute>();
+            return attribute?.Company ?? "PlaceholderCompany";
         }
 
         private static void EnsureBlankLineAfterLastUsing(List<UsingDirectiveSyntax> usings)
@@ -736,6 +900,41 @@ namespace AutoCodeCleanupFormatOnSave
             return SyntaxFactory.TriviaList(kept);
         }
 
+        private static SyntaxTriviaList RemoveLeadingWhitespaceAndEol(SyntaxTriviaList trivia)
+        {
+            if (trivia.Count == 0)
+            {
+                return trivia;
+            }
+
+            int start = 0;
+            while (start < trivia.Count)
+            {
+                SyntaxTrivia t = trivia[start];
+                if (t.IsKind(SyntaxKind.WhitespaceTrivia) ||
+                    t.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    start++;
+                    continue;
+                }
+
+                break;
+            }
+
+            if (start == 0)
+            {
+                return trivia;
+            }
+
+            var kept = new List<SyntaxTrivia>();
+            for (int i = start; i < trivia.Count; i++)
+            {
+                kept.Add(trivia[i]);
+            }
+
+            return SyntaxFactory.TriviaList(kept);
+        }
+
         private static SyntaxTriviaList ExtractFileHeaderTrivia(CompilationUnitSyntax root)
         {
             SyntaxTriviaList header = root.GetLeadingTrivia();
@@ -793,8 +992,7 @@ namespace AutoCodeCleanupFormatOnSave
             SyntaxTree tree = CSharpSyntaxTree.ParseText(text);
             CompilationUnitSyntax root = tree.GetCompilationUnitRoot();
 
-            string newline =
-                text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
+            string newline = DetectNewLine(text);
 
             var rewriter = new XmlDocRegenerator(newline);
             CompilationUnitSyntax updatedRoot = (CompilationUnitSyntax)rewriter.Visit(root);
